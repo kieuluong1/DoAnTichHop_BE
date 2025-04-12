@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DangKiNguoiDungrequest;
 use App\Models\NguoiDung;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class NguoiDungController extends Controller
 {
-    public function dangKi(Request $request)
+    public function dangKi(DangKiNguoiDungrequest $request)
     {
         NguoiDung::create(
             [
@@ -24,5 +26,37 @@ class NguoiDungController extends Controller
             'status'    => true,
             'message'   => 'Đăng kí thành công',
         ]);
+    }
+
+    public function dangNhap(Request $request)
+    {
+        $check = Auth::guard('nguoi_dung')->attempt([
+            'email'     => $request->email,
+            'password'  => $request->password,
+        ]);
+
+        if($check) { // Có tài khoản và đúng mật khẩu
+            $user = Auth::guard('nguoi_dung')->user();
+            if($user->tinh_trang == 1) {
+                $token = $user->createToken('token')->plainTextToken;
+                return response()->json([
+                    'status'    => true,
+                    'message'   => 'Đăng nhập thành công',
+                    'token'     => $token,
+                    'user'      => $user,
+                ]);
+            } else {
+                return response()->json([
+                    'status'    => false,
+                    'message'   => 'Tài khoản đã bị khóa',
+                ]);
+            }
+
+        } else {
+            return response()->json([
+                'status'    => false,
+                'message'   => 'Tài khoản hoặc mật khẩu không đúng',
+            ]);
+        }
     }
 }

@@ -10,3 +10,4 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::post('/nguoi-dung/dang-ky', [NguoiDungController::class, 'dangKi']);
+Route::post('/nguoi-dung/dang-nhap', [NguoiDungController::class, 'dangNhap']);

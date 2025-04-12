@@ -40,6 +40,11 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        'nguoi_dung' => [
+            'driver' => 'session',
+            'provider' => 'nguoi_dungs',
+        ],
     ],
 
     /*
@@ -63,6 +68,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', App\Models\User::class),
+        ],
+
+        'nguoi_dungs' => [
+            'driver' => 'eloquent',
+            'model' => env('AUTH_MODEL', App\Models\NguoiDung::class),
         ],
 
         // 'users' => [
