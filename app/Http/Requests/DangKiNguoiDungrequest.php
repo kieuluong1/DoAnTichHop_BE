@@ -27,6 +27,8 @@ class DangKiNguoiDungrequest extends FormRequest
             'ho_ten'                => "required|min:6|max:50",
             'so_dien_thoai'         => "required|digits:10|unique:nguoi_dungs,so_dien_thoai",
             'can_cuoc_cong_dan'     => "required|digits:13|unique:nguoi_dungs,can_cuoc_cong_dan",
+            'confirmPassword'       => "required|same:password|min:6|max:50",
+
         ];
     }
 
@@ -48,6 +50,10 @@ class DangKiNguoiDungrequest extends FormRequest
             'can_cuoc_cong_dan.required'     => 'Căn cước công dân không được để trống',
             'can_cuoc_cong_dan.digits'       => 'Căn cước công dân phải có 13 chữ số',
             'can_cuoc_cong_dan.unique'       => 'Căn cước công dân đã tồn tại',
+            'confirmPassword.required'       => 'Xác nhận mật khẩu không được để trống',
+            'confirmPassword.same'           => 'Xác nhận mật khẩu không đúng',
+            'confirmPassword.min'            => 'Xác nhận mật khẩu phải có ít nhất 6 ký tự',
+            'confirmPassword.max'            => 'Xác nhận mật khẩu không được quá 50 ký tự',
         ];
     }
 }
