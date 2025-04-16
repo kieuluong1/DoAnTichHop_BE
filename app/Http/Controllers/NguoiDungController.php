@@ -6,6 +6,7 @@ use App\Http\Requests\DangKiNguoiDungrequest;
 use App\Models\NguoiDung;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 
 class NguoiDungController extends Controller
@@ -56,6 +57,22 @@ class NguoiDungController extends Controller
             return response()->json([
                 'status'    => false,
                 'message'   => 'Tài khoản hoặc mật khẩu không đúng',
+            ]);
+        }
+    }
+    public function checkToken()
+    {
+        $user = Auth::guard('sanctum')->user();
+        if($user instanceof \App\Models\NguoiDung) {
+            return response()->json([
+                'status'    => true,
+                'message'   => 'Đã đăng nhập',
+                'user'      => $user,
+            ]);
+        } else {
+            return response()->json([
+                'status'    => false,
+                'message'   => 'chưa đăng nhập',
             ]);
         }
     }
