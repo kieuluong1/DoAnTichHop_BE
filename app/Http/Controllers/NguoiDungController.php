@@ -76,4 +76,47 @@ class NguoiDungController extends Controller
             ]);
         }
     }
+
+    public function dangNhapGoogle(Request $request)
+    {
+        // Kiểm tra thử thằng gmail ni đã có hay chưa
+        $user = NguoiDung::where('email', $request->email)->first();
+        if($user) { // Đã đăng nhập google 1 lần rồi và chỉ return cái token thôi
+            // $check = Auth::guard('nguoi_dung')->attempt([
+            //     'email'     => $request->email,
+            //     'password'  => $request->password,
+            // ]);
+
+            if($user->tinh_trang == 1) {
+                $token = $user->createToken('token')->plainTextToken;
+                return response()->json([
+                    'status'    => true,
+                    'message'   => 'Đăng nhập thành công',
+                    'token'     => $token,
+                    'user'      => $user,
+                ]);
+            } else {
+                return response()->json([
+                    'status'    => false,
+                    'message'   => 'Tài khoản đã bị khóa',
+                ]);
+            }
+
+        } else {
+            $user = NguoiDung::create([
+                'email'                 => $request->email,
+                'password'              => bcrypt($request->password),
+                'ho_ten'                => $request->ho_ten,
+                'anh_dai_dien'          => $request->anh_dai_dien,
+            ]);
+
+            $token = $user->createToken('token')->plainTextToken;
+            return response()->json([
+                'status'    => true,
+                'message'   => 'Đăng nhập thành công',
+                'token'     => $token,
+                'user'      => $user,
+            ]);
+        }
+    }
 }

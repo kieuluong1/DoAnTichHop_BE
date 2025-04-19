@@ -28,7 +28,6 @@ class DangKiNguoiDungrequest extends FormRequest
             'so_dien_thoai'         => "required|digits:10|unique:nguoi_dungs,so_dien_thoai",
             'can_cuoc_cong_dan'     => "required|digits:13|unique:nguoi_dungs,can_cuoc_cong_dan",
             'confirmPassword'       => "required|same:password|min:6|max:50",
-
         ];
     }
 

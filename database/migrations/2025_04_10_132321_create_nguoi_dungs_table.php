@@ -16,9 +16,9 @@ return new class extends Migration
             $table->string('email');
             $table->string('password');
             $table->string('ho_ten');
-            $table->string('so_dien_thoai');
+            $table->string('so_dien_thoai')->nullable();
             $table->string('dia_chi')->nullable();
-            $table->string('can_cuoc_cong_dan');
+            $table->string('can_cuoc_cong_dan')->nullable();
             $table->string('anh_dai_dien')->nullable();
             $table->integer('tinh_trang')->default(1);
             $table->integer('gioi_tinh')->nullable();
