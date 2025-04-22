@@ -22,6 +22,7 @@ class NguoiDung extends Authenticatable
         'can_cuoc_cong_dan',
         'anh_dai_dien',
         'tinh_trang',
-        'gioi_tinh'
+        'gioi_tinh',
+        'otp'
     ];
 }

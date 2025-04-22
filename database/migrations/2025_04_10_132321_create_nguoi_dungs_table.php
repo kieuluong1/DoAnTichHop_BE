@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('anh_dai_dien')->nullable();
             $table->integer('tinh_trang')->default(1);
             $table->integer('gioi_tinh')->nullable();
+            $table->string('otp')->nullable();
             $table->timestamps();
         });
     }

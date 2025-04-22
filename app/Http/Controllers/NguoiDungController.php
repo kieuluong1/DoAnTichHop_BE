@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\DangKiNguoiDungrequest;
+use App\Jobs\SendMailJob;
+use App\Mail\SendOTPMail;
 use App\Models\NguoiDung;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 
 class NguoiDungController extends Controller
 {
@@ -39,13 +42,20 @@ class NguoiDungController extends Controller
         if($check) { // Có tài khoản và đúng mật khẩu
             $user = Auth::guard('nguoi_dung')->user();
             if($user->tinh_trang == 1) {
-                $token = $user->createToken('token')->plainTextToken;
+                // Chỗ ni sinh cái mã OTP để giử qua mail
+                $opt = random_int(100000, 999999);
+
+                SendMailJob::dispatch($request->email, $opt);
+
+                NguoiDung::where('id', $user->id)->update([
+                    'otp' => $opt
+                ]);
+
                 return response()->json([
                     'status'    => true,
-                    'message'   => 'Đăng nhập thành công',
-                    'token'     => $token,
-                    'user'      => $user,
+                    'message'   => 'Vui lòng kiểm tra OTP ở email',
                 ]);
+
             } else {
                 return response()->json([
                     'status'    => false,
@@ -89,6 +99,16 @@ class NguoiDungController extends Controller
 
             if($user->tinh_trang == 1) {
                 $token = $user->createToken('token')->plainTextToken;
+
+                 // Chỗ ni sinh cái mã OTP để giử qua mail
+                $opt = random_int(100000, 999999);
+
+                SendMailJob::dispatch($request->email, $opt);
+
+                NguoiDung::where('id', $user->id)->update([
+                    'otp' => $opt
+                ]);
+
                 return response()->json([
                     'status'    => true,
                     'message'   => 'Đăng nhập thành công',
@@ -110,12 +130,30 @@ class NguoiDungController extends Controller
                 'anh_dai_dien'          => $request->anh_dai_dien,
             ]);
 
+
+            return response()->json([
+                'status'    => true,
+                'message'   => 'Vui lòng kiểm tra OTP ở email',
+            ]);
+        }
+    }
+
+    public function nhapOtp(Request $request)
+    {
+        $user = NguoiDung::where('email', $request->email)->first();
+
+        if($user && $user->otp == $request->otp) {
             $token = $user->createToken('token')->plainTextToken;
             return response()->json([
                 'status'    => true,
                 'message'   => 'Đăng nhập thành công',
                 'token'     => $token,
                 'user'      => $user,
+            ]);
+        } else {
+            return response()->json([
+                'status'    => false,
+                'message'   => 'Đăng nhập thất bại',
             ]);
         }
     }
