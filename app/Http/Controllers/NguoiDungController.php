@@ -92,11 +92,6 @@ class NguoiDungController extends Controller
         // Kiểm tra thử thằng gmail ni đã có hay chưa
         $user = NguoiDung::where('email', $request->email)->first();
         if($user) { // Đã đăng nhập google 1 lần rồi và chỉ return cái token thôi
-            // $check = Auth::guard('nguoi_dung')->attempt([
-            //     'email'     => $request->email,
-            //     'password'  => $request->password,
-            // ]);
-
             if($user->tinh_trang == 1) {
                 $token = $user->createToken('token')->plainTextToken;
 
@@ -130,6 +125,16 @@ class NguoiDungController extends Controller
                 'anh_dai_dien'          => $request->anh_dai_dien,
             ]);
 
+            $token = $user->createToken('token')->plainTextToken;
+
+            // Chỗ ni sinh cái mã OTP để giử qua mail
+            $opt = random_int(100000, 999999);
+
+            SendMailJob::dispatch($request->email, $opt);
+
+            NguoiDung::where('id', $user->id)->update([
+                'otp' => $opt
+            ]);
 
             return response()->json([
                 'status'    => true,
