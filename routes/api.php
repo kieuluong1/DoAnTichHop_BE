@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\NguoiDungController;
@@ -19,3 +20,5 @@ Route::get('/check-token', [NguoiDungController::class, 'checkToken']);
 Route::post('/nguoi-dung/dang-nhap-google', [NguoiDungController::class, 'dangNhapGoogle']);
 
 Route::get('/tao-mo-ta-phong/{loai_phong}', [TestController::class, 'taoMoTaPhong']);
+
+Route::get('/data-home', [HomeController::class, 'dataHome']);
