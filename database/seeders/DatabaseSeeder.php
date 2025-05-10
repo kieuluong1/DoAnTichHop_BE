@@ -15,7 +15,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             LoaiPhongSeeder::class,
-            PhongSeeder::class
+            PhongSeeder::class,
+            BaiVietSeeder::class,
         ]);
     }
 }

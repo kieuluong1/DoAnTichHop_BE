@@ -6,7 +6,7 @@ use App\Http\Requests\DangKiNguoiDungrequest;
 use App\Jobs\SendMailJob;
 use App\Mail\SendOTPMail;
 use App\Models\NguoiDung;
-
+use App\Models\YeuThich;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
@@ -161,5 +161,49 @@ class NguoiDungController extends Controller
                 'message'   => 'Đăng nhập thất bại',
             ]);
         }
+    }
+
+    public function yeuThichAction(Request $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+        if($user && $user instanceof \App\Models\NguoiDung) {
+            $check = YeuThich::where('id_nguoi_dung', $user->id)
+                            ->where('id_phong', $request->id_phong)
+                            ->first();
+
+            if(!$check) {
+                YeuThich::create([
+                    'id_nguoi_dung' => $user->id,
+                    'id_phong'      => $request->id_phong,
+                ]);
+            } else {
+                $check->delete();
+            }
+
+            return response()->json([
+                'status'    => true,
+                'message'   => 'Cập nhật yêu thích thành công',
+            ]);
+        } else {
+            return response()->json([
+                'status'    => false,
+                'message'   => 'Chưa đăng nhập',
+            ]);
+
+        }
+    }
+
+    public function getDataYeuThich()
+    {
+        $user = Auth::guard('sanctum')->user();
+        $yeuThich = YeuThich::where('id_nguoi_dung', $user->id)
+                                ->join('phongs', 'yeu_thichs.id_phong', 'phongs.id')
+                                ->join('loai_phongs', 'phongs.loai_phong_id', 'loai_phongs.id')
+                                ->select('phongs.*', 'loai_phongs.ten_loai_phong')
+                                ->get();
+
+        return response()->json([
+            'data'      => $yeuThich,
+        ]);
     }
 }
