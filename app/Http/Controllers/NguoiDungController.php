@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Redis;
 
 class NguoiDungController extends Controller
 {
@@ -205,5 +206,27 @@ class NguoiDungController extends Controller
         return response()->json([
             'data'      => $yeuThich,
         ]);
+    }
+
+    public function nguoiDungUpdate(Request $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+        if($user && $user instanceof \App\Models\NguoiDung) {
+            NguoiDung::where('id', $user->id)->update([
+                'ho_ten'                => $request->ho_ten,
+                'so_dien_thoai'         => $request->so_dien_thoai,
+                'can_cuoc_cong_dan'     => $request->can_cuoc_cong_dan,
+            ]);
+
+            return response()->json([
+                'status'    => true,
+                'message'   => 'Cập nhật thành công',
+            ]);
+        } else {
+            return response()->json([
+                'status'    => false,
+                'message'   => 'Chưa đăng nhập',
+            ]);
+        }
     }
 }

@@ -28,3 +28,5 @@ Route::get('/data-detail-phong/{id}', [PhongController::class, 'getDataDetailPho
 // Nguoi dung
 Route::post('/nguoi-dung/yeu-thich', [NguoiDungController::class, 'yeuThichAction']);
 Route::get('/nguoi-dung/yeu-thich', [NguoiDungController::class, 'getDataYeuThich']);
+
+Route::post('/nguoi-dung/update', [NguoiDungController::class, 'nguoiDungUpdate']);
