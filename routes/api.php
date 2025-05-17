@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,7 @@ Route::post('/nguoi-dung/dang-nhap-google', [NguoiDungController::class, 'dangNh
 Route::get('/tao-mo-ta-phong/{loai_phong}', [TestController::class, 'taoMoTaPhong']);
 
 Route::get('/data-home', [HomeController::class, 'dataHome']);
+Route::get('/loai-phong', [HomeController::class, 'dataLoaiPhong']);
 Route::get('/data-detail-phong/{id}', [PhongController::class, 'getDataDetailPhong']);
 
 // Nguoi dung
@@ -30,3 +32,4 @@ Route::post('/nguoi-dung/yeu-thich', [NguoiDungController::class, 'yeuThichActio
 Route::get('/nguoi-dung/yeu-thich', [NguoiDungController::class, 'getDataYeuThich']);
 
 Route::post('/nguoi-dung/update', [NguoiDungController::class, 'nguoiDungUpdate']);
+Route::post('/phong/booking', [BookingController::class, 'bookingAction']);

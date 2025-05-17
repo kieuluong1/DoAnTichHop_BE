@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BaiViet;
+use App\Models\LoaiPhong;
 use App\Models\Phong;
 use Illuminate\Http\Request;
 
@@ -19,6 +20,16 @@ class HomeController extends Controller
         return response()->json([
             'data_phong'    => $data_phong,
             'data_bai_viet' => $data_bai_viet,
+        ]);
+    }
+
+    public function dataLoaiPhong()
+    {
+        $data_loai_phong = LoaiPhong::where('tnh_trang', 1)
+                                    ->get();
+
+        return response()->json([
+            'data' => $data_loai_phong,
         ]);
     }
 }
