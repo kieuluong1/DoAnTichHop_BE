@@ -14,6 +14,6 @@ class LoaiPhong extends Model
         'so_luong_giuong',
         'so_nguoi_lon',
         'so_tre_em',
-        'tnh_trang'
+        'tinh_trang'
     ];
 }

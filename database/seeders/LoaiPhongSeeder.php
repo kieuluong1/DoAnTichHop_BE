@@ -22,7 +22,7 @@ class LoaiPhongSeeder extends Seeder
                 'so_luong_giuong' => 1,
                 'so_nguoi_lon' => 1,
                 'so_tre_em' => 0,
-                'tnh_trang' => 1,
+                'tinh_trang' => 1,
             ],
             [
                 'ten_loai_phong' => 'Phòng đôi',
@@ -30,7 +30,7 @@ class LoaiPhongSeeder extends Seeder
                 'so_luong_giuong' => 2,
                 'so_nguoi_lon' => 2,
                 'so_tre_em' => 0,
-                'tnh_trang' => 1,
+                'tinh_trang' => 1,
             ],
             [
                 'ten_loai_phong' => 'Phòng gia đình',
@@ -38,7 +38,7 @@ class LoaiPhongSeeder extends Seeder
                 'so_luong_giuong' => 2,
                 'so_nguoi_lon' => 4,
                 'so_tre_em' => 2,
-                'tnh_trang' => 1,
+                'tinh_trang' => 1,
             ],
             [
                 'ten_loai_phong' => 'Phòng View Suối',
@@ -46,7 +46,7 @@ class LoaiPhongSeeder extends Seeder
                 'so_luong_giuong' => 2,
                 'so_nguoi_lon' => 4,
                 'so_tre_em' => 2,
-                'tnh_trang' => 1,
+                'tinh_trang' => 1,
             ],
             [
                 'ten_loai_phong' => 'Phòng Tân Hôn',
@@ -54,7 +54,7 @@ class LoaiPhongSeeder extends Seeder
                 'so_luong_giuong' => 2,
                 'so_nguoi_lon' => 4,
                 'so_tre_em' => 2,
-                'tnh_trang' => 1,
+                'tinh_trang' => 1,
             ],
         ]);
     }

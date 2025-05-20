@@ -18,7 +18,7 @@ return new class extends Migration
             $table->integer('so_luong_giuong')->default(1);
             $table->integer('so_nguoi_lon')->default(1);
             $table->integer('so_tre_em')->default(1);
-            $table->integer('tnh_trang')->default(1);
+            $table->integer('tinh_trang')->default(1);
             $table->timestamps();
         });
     }

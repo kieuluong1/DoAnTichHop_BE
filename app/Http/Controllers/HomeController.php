@@ -25,7 +25,7 @@ class HomeController extends Controller
 
     public function dataLoaiPhong()
     {
-        $data_loai_phong = LoaiPhong::where('tnh_trang', 1)
+        $data_loai_phong = LoaiPhong::where('tinh_trang', 1)
                                     ->get();
 
         return response()->json([
