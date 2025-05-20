@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BaiVietController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Http\Request;
@@ -26,6 +27,9 @@ Route::get('/tao-mo-ta-phong/{loai_phong}', [TestController::class, 'taoMoTaPhon
 Route::get('/data-home', [HomeController::class, 'dataHome']);
 Route::get('/loai-phong', [HomeController::class, 'dataLoaiPhong']);
 Route::get('/data-detail-phong/{id}', [PhongController::class, 'getDataDetailPhong']);
+
+//Bài viết detail
+Route::get('/bai-viet-detail/{id}', [BaiVietController::class, 'getBaiVietDetail']);
 
 // Nguoi dung
 Route::post('/nguoi-dung/yeu-thich', [NguoiDungController::class, 'yeuThichAction']);
