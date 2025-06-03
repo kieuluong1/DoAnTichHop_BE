@@ -15,6 +15,11 @@ use Illuminate\Support\Facades\Redis;
 
 class NguoiDungController extends Controller
 {
+
+    public function homeIndex(){
+        return view('home');
+    }
+
     public function dangKi(DangKiNguoiDungrequest $request)
     {
         NguoiDung::create(
@@ -40,9 +45,9 @@ class NguoiDungController extends Controller
             'password'  => $request->password,
         ]);
 
-        if($check) { // Có tài khoản và đúng mật khẩu
+        if ($check) { // Có tài khoản và đúng mật khẩu
             $user = Auth::guard('nguoi_dung')->user();
-            if($user->tinh_trang == 1) {
+            if ($user->tinh_trang == 1) {
                 // Chỗ ni sinh cái mã OTP để giử qua mail
                 $opt = random_int(100000, 999999);
 
@@ -56,14 +61,12 @@ class NguoiDungController extends Controller
                     'status'    => true,
                     'message'   => 'Vui lòng kiểm tra OTP ở email',
                 ]);
-
             } else {
                 return response()->json([
                     'status'    => false,
                     'message'   => 'Tài khoản đã bị khóa',
                 ]);
             }
-
         } else {
             return response()->json([
                 'status'    => false,
@@ -74,7 +77,7 @@ class NguoiDungController extends Controller
     public function checkToken()
     {
         $user = Auth::guard('sanctum')->user();
-        if($user instanceof \App\Models\NguoiDung) {
+        if ($user instanceof \App\Models\NguoiDung) {
             return response()->json([
                 'status'    => true,
                 'message'   => 'Đã đăng nhập',
@@ -92,11 +95,11 @@ class NguoiDungController extends Controller
     {
         // Kiểm tra thử thằng gmail ni đã có hay chưa
         $user = NguoiDung::where('email', $request->email)->first();
-        if($user) { // Đã đăng nhập google 1 lần rồi và chỉ return cái token thôi
-            if($user->tinh_trang == 1) {
+        if ($user) { // Đã đăng nhập google 1 lần rồi và chỉ return cái token thôi
+            if ($user->tinh_trang == 1) {
                 $token = $user->createToken('token')->plainTextToken;
 
-                 // Chỗ ni sinh cái mã OTP để giử qua mail
+                // Chỗ ni sinh cái mã OTP để giử qua mail
                 $opt = random_int(100000, 999999);
 
                 SendMailJob::dispatch($request->email, $opt);
@@ -117,7 +120,6 @@ class NguoiDungController extends Controller
                     'message'   => 'Tài khoản đã bị khóa',
                 ]);
             }
-
         } else {
             $user = NguoiDung::create([
                 'email'                 => $request->email,
@@ -148,7 +150,7 @@ class NguoiDungController extends Controller
     {
         $user = NguoiDung::where('email', $request->email)->first();
 
-        if($user && $user->otp == $request->otp) {
+        if ($user && $user->otp == $request->otp) {
             $token = $user->createToken('token')->plainTextToken;
             return response()->json([
                 'status'    => true,
@@ -167,12 +169,12 @@ class NguoiDungController extends Controller
     public function yeuThichAction(Request $request)
     {
         $user = Auth::guard('sanctum')->user();
-        if($user && $user instanceof \App\Models\NguoiDung) {
+        if ($user && $user instanceof \App\Models\NguoiDung) {
             $check = YeuThich::where('id_nguoi_dung', $user->id)
-                            ->where('id_phong', $request->id_phong)
-                            ->first();
+                ->where('id_phong', $request->id_phong)
+                ->first();
 
-            if(!$check) {
+            if (!$check) {
                 YeuThich::create([
                     'id_nguoi_dung' => $user->id,
                     'id_phong'      => $request->id_phong,
@@ -190,7 +192,6 @@ class NguoiDungController extends Controller
                 'status'    => false,
                 'message'   => 'Chưa đăng nhập',
             ]);
-
         }
     }
 
@@ -198,10 +199,10 @@ class NguoiDungController extends Controller
     {
         $user = Auth::guard('sanctum')->user();
         $yeuThich = YeuThich::where('id_nguoi_dung', $user->id)
-                                ->join('phongs', 'yeu_thichs.id_phong', 'phongs.id')
-                                ->join('loai_phongs', 'phongs.loai_phong_id', 'loai_phongs.id')
-                                ->select('phongs.*', 'loai_phongs.ten_loai_phong')
-                                ->get();
+            ->join('phongs', 'yeu_thichs.id_phong', 'phongs.id')
+            ->join('loai_phongs', 'phongs.loai_phong_id', 'loai_phongs.id')
+            ->select('phongs.*', 'loai_phongs.ten_loai_phong')
+            ->get();
 
         return response()->json([
             'data'      => $yeuThich,
@@ -211,7 +212,7 @@ class NguoiDungController extends Controller
     public function nguoiDungUpdate(Request $request)
     {
         $user = Auth::guard('sanctum')->user();
-        if($user && $user instanceof \App\Models\NguoiDung) {
+        if ($user && $user instanceof \App\Models\NguoiDung) {
             NguoiDung::where('id', $user->id)->update([
                 'ho_ten'                => $request->ho_ten,
                 'so_dien_thoai'         => $request->so_dien_thoai,
@@ -227,6 +228,44 @@ class NguoiDungController extends Controller
                 'status'    => false,
                 'message'   => 'Chưa đăng nhập',
             ]);
+        }
+    }
+
+    public function loginQuetQr(Request $request)
+    {
+        $uuid = $request->uuid;
+        $user = Auth::guard('sanctum')->user();
+
+        $nguoi_dung = NguoiDung::where('id', $user->id)->update([
+            'uuid_qr' => $uuid
+        ]);
+
+        return response()->json([
+            'status'    => true,
+            'message'   => 'Đăng nhập trên web thành công!',
+        ]);
+
+        // $token = $nguoi_dung->createToken('token')->plainTextToken;
+    }
+
+    public function getUuidToken(Request $request)
+    {
+        $uuid = $request->uuid;
+        $user = NguoiDung::where('uuid_qr', $uuid)->first();
+
+        if ($user) {
+            $token = $user->createToken('token')->plainTextToken;
+            return response()->json([
+                'status'    => true,
+                'message'   => 'Lấy token thành công!',
+                'token'     => $token,
+                'user'      => $user,
+            ]);
+        } else {
+            return response()->json([
+            'status'    => false,
+            'message'   => 'UUID không hợp lệ',
+        ]);
         }
     }
 }
