@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="utf-8">
+    @vite('resources/js/app.js')
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Bootstrap demo</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -19,11 +20,12 @@
             background-color: var(--bg-color);
         }
 
-        .logo{
+        .logo {
             border-radius: 50%;
             width: 100px;
             height: 100px;
         }
+
         .one {
             height: 400px;
         }
@@ -48,22 +50,25 @@
             color: var(--text-color);
 
         }
-        .text{
+
+        .text {
             color: var(--text-color);
         }
+
         span {
             color: var(--main-color);
             font-weight: bold;
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/vue/dist/vue.js"></script>
 </head>
 
 <body>
-    <div class="container">
+    <div class="container" id="app">
         <div class="row mt-5 one">
             <div class="col-lg-6 d-flex">
                 <div class="p-3">
-                    <img src="../img/logoHomeStyle.png" class="logo mb-5" alt="">
+                    <img src="/img/logoHomeStyle.png" class="logo mb-5" alt="">
                     <h1 class="mb-3">Welcome to <span>DzHomeStay</span></h1>
                     <p class="mb-3">Hòa mình giữa thiên nhiên xanh mát, không gian mở thoáng đãng và thiết kế
                         mộc mạc tinh tế, nơi đây lý tưởng cho các kỳ nghỉ dưỡng gia đình, cặp đôi hoặc nhóm bạn</p>
@@ -190,7 +195,8 @@
                     <div class="col-lg-6 d-flex align-items-center">
                         <div class="">
                             <h2 class="text mb-5">Ẩn mình giữa thiên nhiên xanh mát</h2>
-                            <p class="text">Chào đón bạn đến với một chốn dừng chân yên bình – nơi mỗi sáng thức dậy là âm thanh của
+                            <p class="text">Chào đón bạn đến với một chốn dừng chân yên bình – nơi mỗi sáng thức dậy
+                                là âm thanh của
                                 chim
                                 hót và làn gió len lỏi qua tán lá. Thiết kế đậm chất mộc, gần gũi nhưng đầy tiện nghi
                                 hiện
@@ -207,8 +213,29 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-j1CDi7MgGQ12Z7Qab0qlWQ/Qqz24Gc6BM0thvEMVjHnfYGF0rmFCozFSxQBxwHKO"
-        crossorigin="anonymous"></script>
+        integrity="sha384-j1CDi7MgGQ12Z7Qab0qlWQ/Qqz24Gc6BM0thvEMVjHnfYGF0rmFCozFSxQBxwHKO" crossorigin="anonymous">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.9.0/axios.min.js"
+        integrity="sha512-FPlUpimug7gt7Hn7swE8N2pHw/+oQMq/+R/hH/2hZ43VOQ+Kjh25rQzuLyPz7aUWKlRpI7wXbY6+U3oFPGjPOA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            new Vue({
+                el: '#app',
+                data: {},
+                created() {
+                    console.log(window.Echo.channel('chat_real_time'));
+
+                    window.Echo.channel('chat_real_time')
+                        .listen('chatRealTime', (data) => {
+                            console.log(data);
+                        });
+                },
+                methods: {}
+            });
+        });
+    </script>
 </body>
 
 </html>

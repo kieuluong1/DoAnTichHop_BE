@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BaiVietController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -39,3 +40,5 @@ Route::get('/nguoi-dung/yeu-thich', [NguoiDungController::class, 'getDataYeuThic
 
 Route::post('/nguoi-dung/update', [NguoiDungController::class, 'nguoiDungUpdate']);
 Route::post('/phong/booking', [BookingController::class, 'bookingAction']);
+
+Route::post('/send-message', [ChatController::class, 'sendMessage']);
