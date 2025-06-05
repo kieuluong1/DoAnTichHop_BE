@@ -17,6 +17,8 @@ use PHPUnit\Event\Code\Test;
 Route::post('/nguoi-dung/dang-ky', [NguoiDungController::class, 'dangKi']);
 Route::post('/nguoi-dung/dang-nhap', [NguoiDungController::class, 'dangNhap']);
 Route::post('/nguoi-dung/otp', [NguoiDungController::class, 'nhapOtp']);
+Route::post('/nguoi-dung/login-web-qr', [NguoiDungController::class, 'loginQuetQr']);
+Route::post('/nguoi-dung/get-uuid-token', [NguoiDungController::class, 'getUuidToken']);
 
 Route::get('/check-token', [NguoiDungController::class, 'checkToken']);
 
