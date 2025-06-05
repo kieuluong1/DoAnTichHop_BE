@@ -20,6 +20,10 @@ class NguoiDungController extends Controller
         return view('home');
     }
 
+    public function messageIndex(){
+        return view('message');
+    }
+
     public function dangKi(DangKiNguoiDungrequest $request)
     {
         NguoiDung::create(

@@ -228,7 +228,7 @@
                     console.log(window.Echo.channel('chat_real_time'));
 
                     window.Echo.channel('chat_real_time')
-                        .listen('chatRealTime', (data) => {
+                        .listen('.chatRealTime', (data) => {
                             console.log(data);
                         });
                 },
