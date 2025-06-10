@@ -14,10 +14,12 @@ class SendMessageEvent implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
     public $message;
+    public $id_gui;
 
-    public function __construct($message)
+    public function __construct($message, $id_gui)
     {
         $this->message = $message;
+        $this->id_gui = $id_gui;
     }
 
 

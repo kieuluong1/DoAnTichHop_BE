@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     @vite('resources/js/app.js')
@@ -185,6 +186,7 @@
                 opacity: 0;
                 transform: translateY(20px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -195,9 +197,11 @@
             0% {
                 box-shadow: 0 0 0 0 rgba(66, 184, 131, 0.7);
             }
+
             70% {
                 box-shadow: 0 0 0 10px rgba(66, 184, 131, 0);
             }
+
             100% {
                 box-shadow: 0 0 0 0 rgba(66, 184, 131, 0);
             }
@@ -222,14 +226,23 @@
             animation: typingAnimation 1.4s infinite ease-in-out;
         }
 
-        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
-        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
 
         @keyframes typingAnimation {
-            0%, 80%, 100% {
+
+            0%,
+            80%,
+            100% {
                 transform: scale(0);
                 opacity: 0.5;
             }
+
             40% {
                 transform: scale(1);
                 opacity: 1;
@@ -252,6 +265,7 @@
         }
     </style>
 </head>
+
 <body>
     <div id="app" class="container-fluid p-3">
         <div class="row justify-content-center">
@@ -276,13 +290,10 @@
 
                     <!-- Messages Container -->
                     <div class="chat-messages" ref="messagesContainer">
-                        <div v-for="message in messages"
-                             v-bind:key="message.id"
-                             v-bind:class="['message', message.type]">
+                        <div v-for="message in messages" v-bind:key="message.id"
+                            v-bind:class="['message', message.type]">
 
-                            <img v-bind:src="message.avatar"
-                                 v-bind:alt="message.sender"
-                                 class="message-avatar">
+                            <img v-bind:src="message.avatar" v-bind:alt="message.sender" class="message-avatar">
 
                             <div class="message-content">
                                 <div class="message-bubble">
@@ -296,9 +307,7 @@
 
                         <!-- Typing Indicator -->
                         <div v-if="isTyping" class="message received">
-                            <img :src="otherUser.avatar"
-                                 :alt="otherUser.name"
-                                 class="message-avatar">
+                            <img :src="otherUser.avatar" :alt="otherUser.name" class="message-avatar">
                             <div class="typing-indicator">
                                 <div class="typing-dot"></div>
                                 <div class="typing-dot"></div>
@@ -310,16 +319,10 @@
                     <!-- Input Area -->
                     <div class="chat-input">
                         <div class="input-group">
-                            <textarea v-model="newMessage"
-                                    @input="handleTyping"
-                                    :placeholder="'Nhập tin nhắn cho ' + otherUser.name + '...'"
-                                    class="form-control"
-                                    rows="1"
-                                    :disabled="isSending"></textarea>
+                            <input v-model="newMessage" v-on:keyup.enter="sendMessage" @input="handleTyping" :placeholder="'Nhập tin nhắn cho ' + otherUser.name + '...'"
+                                class="form-control" rows="1" :disabled="isSending">
 
-                            <button @click="sendMessage"
-                                    :disabled="!canSend"
-                                    class="send-btn">
+                            <button @click="sendMessage" class="send-btn">
                                 <i class="fas fa-paper-plane"></i>
                             </button>
                         </div>
@@ -329,88 +332,129 @@
         </div>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.9.0/axios.min.js"></script>
     <script>
-        new Vue({
-            el: '#app',
-            data: {
-                currentUser: {
-                    id: 1,
-                    name: 'Bạn',
-                    avatar: 'https://cdn-icons-png.flaticon.com/512/219/219983.png'
-                },
-                otherUser: {
-                    id: 2,
-                    name: 'Nguyễn Văn A',
-                    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face'
-                },
-                messages: [
-                    {
+        $(document).ready(function() {
+            new Vue({
+                el: '#app',
+                data: {
+                    currentUser: {
                         id: 1,
-                        text: 'Chào bạn! Bạn có khỏe không?',
-                        sender: 'Nguyễn Văn A',
-                        type: 'received',
-                        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
-                        timestamp: new Date(Date.now() - 300000)
+                        name: 'Bạn',
+                        avatar: 'https://cdn-icons-png.flaticon.com/512/219/219983.png'
                     },
-                    {
+                    otherUser: {
                         id: 2,
-                        text: 'Chào bạn! Mình khỏe, cảm ơn bạn nhé 😊',
-                        sender: 'Bạn',
-                        type: 'sent',
-                        avatar: 'https://cdn-icons-png.flaticon.com/512/219/219983.png',
-                        timestamp: new Date(Date.now() - 240000)
+                        name: 'Nguyễn Văn A',
+                        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face'
                     },
-                ],
-                newMessage: '',
-                isSending: false,
-                isTyping: false,
-                typingTimeout: null,
-                lastActivity: new Date()
-            },
-
-            computed: {
-                canSend() {
-                    return this.newMessage.trim().length > 0 && !this.isSending;
-                }
-            },
-
-            methods: {
-                handleTyping() {
-                    const textarea = event.target;
-                    textarea.style.height = 'auto';
-                    textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+                    messages: [{
+                            id: 1,
+                            text: 'Chào bạn! Bạn có khỏe không?',
+                            sender: 'Nguyễn Văn A',
+                            type: 'received',
+                            avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
+                            timestamp: new Date(Date.now() - 300000)
+                        },
+                        {
+                            id: 2,
+                            text: 'Chào bạn! Mình khỏe, cảm ơn bạn nhé 😊',
+                            sender: 'Bạn',
+                            type: 'sent',
+                            avatar: 'https://cdn-icons-png.flaticon.com/512/219/219983.png',
+                            timestamp: new Date(Date.now() - 240000)
+                        },
+                    ],
+                    newMessage: '',
+                    isSending: false,
+                    isTyping: false,
+                    typingTimeout: null,
+                    lastActivity: new Date()
                 },
 
-                scrollToBottom() {
-                    const container = this.$refs.messagesContainer;
-                    container.scrollTop = container.scrollHeight;
+                mounted() {
+                    const path = window.location.pathname; // "/message/2"
+                    const parts = path.split('/'); // ["", "message", "2"]
+                    const id = parts[2]; // "2"
+                    this.currentUser.id = id;
+                    this.otherUser.id = id == 1 ? 2 : 1;
+                    this.$nextTick(() => {
+                        this.scrollToBottom();
+                    });
+
+                    const textarea = this.$el.querySelector('textarea');
+                    window.Echo.channel('chat_real_time')
+                        .listen('.chatRealTime', (data) => {
+                            if (data.id_gui == this.currentUser.id) {
+                                return;
+                            }
+                            this.messages.push({
+                                id: Date.now(),
+                                text: data.message,
+                                sender: this.otherUser.name,
+                                type: 'received',
+                                avatar: this.otherUser.avatar,
+                                timestamp: new Date(),
+                                id_gui: data.id_gui
+                            });
+                        });
                 },
 
-                formatTime(timestamp) {
-                    return moment(timestamp).format('HH:mm');
+                beforeDestroy() {
+                    if (this.typingTimeout) {
+                        clearTimeout(this.typingTimeout);
+                    }
                 },
-            },
 
-            mounted() {
-                // Scroll to bottom on mount
-                this.$nextTick(() => {
-                    this.scrollToBottom();
-                });
+                computed: {
+                    canSend() {
+                        return this.newMessage.trim().length > 0 && !this.isSending;
+                    }
+                },
 
-                // Auto-resize textarea functionality
-                const textarea = this.$el.querySelector('textarea');
-                textarea.addEventListener('input', function() {
-                    this.style.height = 'auto';
-                    this.style.height = Math.min(this.scrollHeight, 120) + 'px';
-                });
-            },
+                methods: {
+                    sendMessage() {
+                        var payload = {
+                            message : this.newMessage,
+                            id_gui  : this.currentUser.id,
+                        }
+                        axios.post('/api/send-message', payload)
+                             .then(response => {
+                                this.messages.push({
+                                    id: Date.now(),
+                                    text: this.newMessage,
+                                    sender: this.currentUser.name,
+                                    type: 'sent',
+                                    avatar: this.currentUser.avatar,
+                                    timestamp: new Date()
+                                });
+                                this.newMessage = '';
+                                this.isSending = false;
+                                this.scrollToBottom();
+                                this.lastActivity = new Date();
+                                this.isTyping = false;
+                             })
+                    },
+                    handleTyping() {
+                        const textarea = event.target;
+                        textarea.style.height = 'auto';
+                        textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+                    },
 
-            beforeDestroy() {
-                if (this.typingTimeout) {
-                    clearTimeout(this.typingTimeout);
-                }
-            }
-        });
+                    scrollToBottom() {
+                        const container = this.$refs.messagesContainer;
+                        container.scrollTop = container.scrollHeight;
+                    },
+
+                    formatTime(timestamp) {
+                        return moment(timestamp).format('HH:mm');
+                    },
+                },
+
+
+            });
+        })
     </script>
 </body>
+
 </html>

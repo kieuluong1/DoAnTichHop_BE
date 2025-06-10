@@ -11,7 +11,7 @@ class ChatController extends Controller
 {
     public function sendMessage(Request $request)
     {
-        event(new SendMessageEvent($request->message));
+        event(new SendMessageEvent($request->message, $request->id_gui));
         return response()->json([
             'status' => 'true',
         ]);
