@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\BanBe;
+use App\Models\NguoiDung;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+
+class BanBeController extends Controller
+{
+    public function getDataBanBe()
+    {
+        $user = Auth::guard('sanctum')->user();
+
+        //Danh Sách lời mời kết bạn
+        $data_loi_moi = BanBe::Where('nguoi_dung_2', $user->id) // mặc định người dùng 2 sẽ là người được nhận lời mời
+                                    ->join('nguoi_dungs', 'nguoi_dungs.id', 'ban_bes.nguoi_dung_1')
+                                    ->select('nguoi_dungs.*', 'ban_bes.id as ban_be_id', 'ban_bes.is_chap_nhan')
+                                    ->get();
+
+        $data_minh_moi_ho = BanBe::Where('nguoi_dung_1', $user->id) // mặc định người dùng 2 sẽ là người được nhận lời mời
+                                    ->join('nguoi_dungs', 'nguoi_dungs.id', 'ban_bes.nguoi_dung_2')
+                                    ->select('nguoi_dungs.*', 'ban_bes.id as ban_be_id', 'ban_bes.is_chap_nhan')
+                                    ->get();
+        // Lấy ra danh sách các nguoi dùng đã gửi lời mời cho mình và sẽ không hiện ở gợi ý kết bạn
+        $list_id_loi_moi    = [];
+        $list_id_loi_moi_2  = [];
+        $list_id_ban_be_1   = [];
+        $list_id_ban_be_2   = [];
+        foreach ($data_loi_moi as $key => $value) {
+            array_push($list_id_loi_moi, $value->id);
+            if($value->is_chap_nhan == 1) {
+                array_push($list_id_ban_be_1, $value->id);
+            }
+        }
+
+        foreach ($data_minh_moi_ho as $key => $value) {
+            array_push($list_id_loi_moi_2, $value->id);
+            if($value->is_chap_nhan == 1) {
+                array_push($list_id_ban_be_2, $value->id);
+            }
+        }
+        $list_khong_where   = array_merge($list_id_loi_moi, $list_id_loi_moi_2);
+        $list_ban_be        = array_merge($list_id_ban_be_1, $list_id_ban_be_2);
+        // Lấy danh sách người dùng
+        $data = NguoiDung::where('id', '<>', $user->id)
+                        ->where('tinh_trang', 1)
+                        ->whereNotIn('id', $list_khong_where)
+                        ->get();
+
+        $data_ban_be = NguoiDung::where('id', '<>', $user->id)
+                        ->where('tinh_trang', 1)
+                        ->whereIn('id', $list_ban_be)
+                        ->get();
+
+
+        return response()->json([
+            'data_goi_y'    => $data,
+            'data_loi_moi'  => $data_loi_moi,
+            'data_ban_be'   => $data_ban_be,
+        ]);
+    }
+
+    public function actionKetBan(Request $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+
+        // Kiểm tra xem minh đã gửi lời mời kết bạn với người dùng này hay chưa
+        $ban_be = BanBe::where('nguoi_dung_1', $user->id)
+                        ->where('nguoi_dung_2', $request->nguoi_dung_id)
+                        ->first();
+
+        // Kiểm tra xem người dùng đã kết bạn với mình hay chưa (ngược lại)
+        $ban_be_2 = BanBe::where('nguoi_dung_1', $request->nguoi_dung_id)
+                        ->where('nguoi_dung_2', $user->id)
+                        ->first();
+
+        if($ban_be || $ban_be_2) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Bạn đã kết bạn với người dùng này rồi!'
+            ]);
+        } else {
+            BanBe::create([
+                'nguoi_dung_1' => $user->id,
+                'nguoi_dung_2' => $request->nguoi_dung_id,
+                'is_chap_nhan' => 0,
+            ]);
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Đã gửi lời mời kết bạn thành công!'
+            ]);
+        }
+    }
+
+    public function actionChapNhanKetBan(Request $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+
+        // Bời vì chỉ có người dùng 2 mới được chấp nhận kết bạn vì người dùng 1 là người người gửi yêu cầu
+        $ban_be = BanBe::where('id', $request->ban_be_id)
+                        ->where('nguoi_dung_2', $user->id)
+                        ->first();
+        if($ban_be) {
+            $ban_be->is_chap_nhan = 1;
+            $ban_be->save();
+            return response()->json([
+                'status' => true,
+                'message' => 'Đã chấp nhận kết bạn thành công!'
+            ]);
+        } else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy lời mời kết bạn!'
+            ]);
+        }
+    }
+
+    public function actionHuyKetBan(Request $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+
+        // Mình là người gửi lời mời kết bạn
+        $th1 = BanBe::where('nguoi_dung_1', $user->id)
+                        ->where('nguoi_dung_2', $request->nguoi_dung_id)
+                        ->where('is_chap_nhan', 1)
+                        ->first();
+        if($th1) {
+            $th1->delete();
+            return response()->json([
+                'status' => true,
+                'message' => 'Đã hủy kết bạn thành công!'
+            ]);
+        }
+
+        // Mình là người nhận lời mời kết bạn
+        $th1 = BanBe::where('nguoi_dung_2', $user->id)
+                        ->where('nguoi_dung_1', $request->nguoi_dung_id)
+                        ->where('is_chap_nhan', 1)
+                        ->first();
+
+        if($th1) {
+            $th1->delete();
+            return response()->json([
+                'status' => true,
+                'message' => 'Đã hủy kết bạn thành công!'
+            ]);
+        }
+
+        return response()->json([
+            'status' => false,
+            'message' => 'Không tìm thấy kết bạn nào!'
+        ]);
+    }
+}

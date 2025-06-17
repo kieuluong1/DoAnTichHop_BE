@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BaiVietController;
+use App\Http\Controllers\BanBeController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\HomeController;
@@ -42,3 +43,8 @@ Route::post('/nguoi-dung/update', [NguoiDungController::class, 'nguoiDungUpdate'
 Route::post('/phong/booking', [BookingController::class, 'bookingAction']);
 
 Route::post('/send-message', [ChatController::class, 'sendMessage']);
+
+Route::get('/nguoi-dung/ban-be', [BanBeController::class, 'getDataBanBe']);
+Route::post('/nguoi-dung/ket-ban', [BanBeController::class, 'actionKetBan']);
+Route::post('/nguoi-dung/chap-nhan-ket-ban', [BanBeController::class, 'actionChapNhanKetBan']);
+Route::post('/nguoi-dung/huy-ket-ban', [BanBeController::class, 'actionHuyKetBan']);
