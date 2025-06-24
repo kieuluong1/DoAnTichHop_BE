@@ -48,3 +48,6 @@ Route::get('/nguoi-dung/ban-be', [BanBeController::class, 'getDataBanBe']);
 Route::post('/nguoi-dung/ket-ban', [BanBeController::class, 'actionKetBan']);
 Route::post('/nguoi-dung/chap-nhan-ket-ban', [BanBeController::class, 'actionChapNhanKetBan']);
 Route::post('/nguoi-dung/huy-ket-ban', [BanBeController::class, 'actionHuyKetBan']);
+
+Route::get('/nguoi-dung/chat/{id_ban_be}', [BanBeController::class, 'getDataChatBanBe']);
+Route::post('/nguoi-dung/action-chat', [BanBeController::class, 'actionChatBanBe']);

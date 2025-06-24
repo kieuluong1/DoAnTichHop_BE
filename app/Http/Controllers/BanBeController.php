@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\ChatEvent;
 use App\Models\BanBe;
+use App\Models\LichSuChat;
 use App\Models\NguoiDung;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+
+use function Symfony\Component\VarDumper\Dumper\esc;
 
 class BanBeController extends Controller
 {
@@ -153,6 +157,59 @@ class BanBeController extends Controller
         return response()->json([
             'status' => false,
             'message' => 'Không tìm thấy kết bạn nào!'
+        ]);
+    }
+
+    public function getDataChatBanBe($id_ban_be)
+    {
+        $ban_be = NguoiDung::where('id', $id_ban_be)->first();
+        $user   = Auth::guard('sanctum')->user();
+        // Chỗ này là lấy data mình gửi cho id_ban_be
+        $data_minh_gui  = LichSuChat::where('nguoi_gui', $user->id)
+                                    ->where('nguoi_nhan', $id_ban_be)
+                                    ->get();
+        // Chỗ ni là lấy data mình nhận từ người gửi
+        $data_minh_nhan = LichSuChat::where('nguoi_nhan', $user->id)
+                                    ->where('nguoi_gui', $id_ban_be)
+                                    ->get();
+
+        $data = $data_minh_gui->merge($data_minh_nhan)->sortBy('id')->values();
+
+        if($ban_be) {
+            return response()->json([
+                'status' => true,
+                'ban_be' => $ban_be,
+                'data'   => $data,
+                'id_nhan'=> $user->id,
+            ]);
+        } else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy kết bạn nào!'
+            ]);
+        }
+    }
+
+    public function actionChatBanBe(Request $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+        $message = $request->message;
+        $id_nguoi_nhan = $request->id_nguoi_nhan;
+        $chat = LichSuChat::create([
+            'nguoi_gui'     => $user->id,
+            'nguoi_nhan'    => $id_nguoi_nhan,
+            'noi_dung'      => $message,
+        ]);
+
+        event(new ChatEvent($message, $id_nguoi_nhan));
+        Log::info('Chat Ban Be', [
+            'user_id' => $user->id,
+            'message' => $message,
+            'id_nguoi_nhan' => $id_nguoi_nhan,
+        ]);
+        return response()->json([
+            'status' => true,
+            'data'   => $chat
         ]);
     }
 }

@@ -383,8 +383,10 @@
                     });
 
                     const textarea = this.$el.querySelector('textarea');
-                    window.Echo.channel('chat_real_time')
-                        .listen('.chatRealTime', (data) => {
+                    window.Echo.channel('chat_ban_be_1')
+                        .listen('.chatBanBe', (data) => {
+                            console.log(data);
+
                             if (data.id_gui == this.currentUser.id) {
                                 return;
                             }
