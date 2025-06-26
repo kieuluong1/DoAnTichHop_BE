@@ -386,7 +386,6 @@
                     window.Echo.channel('chat_ban_be_1')
                         .listen('.chatBanBe', (data) => {
                             console.log(data);
-
                             if (data.id_gui == this.currentUser.id) {
                                 return;
                             }

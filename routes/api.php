@@ -51,3 +51,4 @@ Route::post('/nguoi-dung/huy-ket-ban', [BanBeController::class, 'actionHuyKetBan
 
 Route::get('/nguoi-dung/chat/{id_ban_be}', [BanBeController::class, 'getDataChatBanBe']);
 Route::post('/nguoi-dung/action-chat', [BanBeController::class, 'actionChatBanBe']);
+Route::get('/nguoi-dung/list-message', [BanBeController::class, 'listMessageBanBe']);

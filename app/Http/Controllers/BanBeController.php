@@ -6,6 +6,7 @@ use App\Events\ChatEvent;
 use App\Models\BanBe;
 use App\Models\LichSuChat;
 use App\Models\NguoiDung;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -64,6 +65,7 @@ class BanBeController extends Controller
             'data_goi_y'    => $data,
             'data_loi_moi'  => $data_loi_moi,
             'data_ban_be'   => $data_ban_be,
+            'id_nhan'       => $user->id,
         ]);
     }
 
@@ -210,6 +212,77 @@ class BanBeController extends Controller
         return response()->json([
             'status' => true,
             'data'   => $chat
+        ]);
+    }
+
+    public function listMessageBanBe()
+    {
+        $user = Auth::guard('sanctum')->user();
+
+        // Lấy danh sách các người dùng đã gửi cho mình
+        $data_minh_nhan = LichSuChat::where('nguoi_nhan', $user->id)
+                          ->join('nguoi_dungs', 'nguoi_dungs.id', 'lich_su_chats.nguoi_gui')
+                          ->select('nguoi_dungs.id', 'nguoi_dungs.ho_ten', 'nguoi_dungs.anh_dai_dien')
+                          ->groupBy(
+                            'nguoi_dungs.id', 'nguoi_dungs.ho_ten', 'nguoi_dungs.anh_dai_dien'
+                          )->get();
+
+        // Lấy danh sách các người dùng mà mình đã gửi tin nhắn
+        $data_minh_gui = LichSuChat::where('nguoi_gui', $user->id)
+                                    ->join('nguoi_dungs', 'nguoi_dungs.id', 'lich_su_chats.nguoi_nhan')
+                                    ->select('nguoi_dungs.id', 'nguoi_dungs.ho_ten', 'nguoi_dungs.anh_dai_dien')
+                                    ->groupBy(
+                                        'nguoi_dungs.id', 'nguoi_dungs.ho_ten', 'nguoi_dungs.anh_dai_dien'
+                                    )->get();
+
+        // Gộp hai mảng lại và loại bỏ các bản ghi trùng lặp
+        // $data = $data_minh_nhan->merge($data_minh_gui)->unique('id')->values();
+        $data = $data_minh_nhan->merge($data_minh_gui);
+
+        foreach ($data as $key => $value) {
+            // Lấy ra tin nhắn mới nhất của từng người dùng
+            $tin_cuoi_minh_gui = LichSuChat::where('nguoi_gui', $user->id)
+                                            ->where('nguoi_nhan', $value->id)
+                                            ->orderBy('id', 'desc')
+                                            ->first();
+
+            $tin_cuoi_minh_nhan = LichSuChat::where('nguoi_nhan', $user->id)
+                                            ->where('nguoi_gui', $value->id)
+                                            ->orderBy('id', 'desc')
+                                            ->first();
+            if ($tin_cuoi_minh_gui && $tin_cuoi_minh_nhan) {
+                if($tin_cuoi_minh_gui->id > $tin_cuoi_minh_nhan->id) {
+                    $value->message_cuoi = $tin_cuoi_minh_gui->noi_dung;
+                    $value->is_minh_gui = true;
+                    $value->time_send   = Carbon::parse($tin_cuoi_minh_gui->created_at)->format("H:i");
+                    $value->id_tin_cuoi = $tin_cuoi_minh_gui->id;
+                } else {
+                    $value->message_cuoi = $tin_cuoi_minh_nhan->noi_dung;
+                    $value->is_minh_gui = false;
+                    $value->time_send   = Carbon::parse($tin_cuoi_minh_nhan->created_at)->format("H:i");
+                    $value->id_tin_cuoi = $tin_cuoi_minh_nhan->id;
+                }
+            } else if ($tin_cuoi_minh_gui) {
+                $value->message_cuoi = $tin_cuoi_minh_gui->noi_dung;
+                $value->is_minh_gui = true;
+                $value->time_send   = Carbon::parse($tin_cuoi_minh_gui->created_at)->format("H:i");
+                $value->id_tin_cuoi = $tin_cuoi_minh_gui->id;
+            } else if ($tin_cuoi_minh_nhan) {
+                $value->message_cuoi = $tin_cuoi_minh_nhan->noi_dung;
+                $value->is_minh_gui = false;
+                $value->time_send   = Carbon::parse($tin_cuoi_minh_nhan->created_at)->format("H:i");
+                $value->id_tin_cuoi = $tin_cuoi_minh_nhan->id;
+            } else {
+                $value->message_cuoi = '';
+                $value->is_minh_gui = false;
+                $value->id_tin_cuoi = 0;
+            }
+        }
+        // Sắp xếp theo thời gian gửi tin nhắn mới nhất
+        $data = $data->sortByDesc('id_tin_cuoi')->values();
+        return response()->json([
+            'status' => true,
+            'data'   => $data,
         ]);
     }
 }
