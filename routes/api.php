@@ -41,6 +41,7 @@ Route::get('/nguoi-dung/yeu-thich', [NguoiDungController::class, 'getDataYeuThic
 
 Route::post('/nguoi-dung/update', [NguoiDungController::class, 'nguoiDungUpdate']);
 Route::post('/phong/booking', [BookingController::class, 'bookingAction']);
+Route::post('/dat-phong/store', [BookingController::class, 'datPhongAction']);;
 
 Route::post('/send-message', [ChatController::class, 'sendMessage']);
 
