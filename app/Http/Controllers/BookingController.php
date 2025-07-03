@@ -116,6 +116,9 @@ class BookingController extends Controller
             $tong_tien += $request->so_ngay * $gia_phong;
         }
 
+        $dat_phong->thanh_tien = $tong_tien;
+        $dat_phong->save();
+
         return response()->json([
                 'status' => true,
                 'message' => 'Đặt phòng thành công',
@@ -125,5 +128,52 @@ class BookingController extends Controller
                 ]
             ]);
 
+    }
+
+    public function getDataDatPhongHistory()
+    {
+        $user = Auth::guard('sanctum')->user();
+        $dat_phong = DatPhong::where('dat_phongs.id_khach_hang', $user->id)
+                             ->join('chi_tiet_dat_phongs', 'dat_phongs.id', 'chi_tiet_dat_phongs.id_dat_phong')
+                             ->select(
+                                'dat_phongs.id',
+                                'dat_phongs.ma_dat_phong',
+                                'dat_phongs.id_khach_hang',
+                                'dat_phongs.so_nguoi_lon',
+                                'dat_phongs.so_tre_em',
+                                'dat_phongs.thanh_tien',
+                                'dat_phongs.thanh_toan'
+                             )
+                             ->groupBy(
+                                'dat_phongs.id',
+                                'dat_phongs.ma_dat_phong',
+                                'dat_phongs.id_khach_hang',
+                                'dat_phongs.so_nguoi_lon',
+                                'dat_phongs.so_tre_em',
+                                'dat_phongs.thanh_tien',
+                                'dat_phongs.thanh_toan'
+                             )
+                             ->get();
+        foreach ($dat_phong as $item) {
+            $chi_tiet  = ChiTietDatPhong::where('id_dat_phong', $item->id);
+
+            $ngay_den = $chi_tiet->orderBy('ngay_den', 'asc')
+                                ->pluck('ngay_den')
+                                ->first();
+
+            $ngay_di = $chi_tiet->orderBy('ngay_di', 'desc')
+                                ->pluck('ngay_di')
+                                ->first();
+
+            $item->ngay_den = Carbon::parse($ngay_den)->format('d/m/Y');
+            $item->ngay_di = Carbon::parse($ngay_di)->format('d/m/Y');
+            $item->hinh_anh = $chi_tiet->join('phongs', 'chi_tiet_dat_phongs.id_phong', 'phongs.id')
+                                        ->pluck('phongs.hinh_anh')
+                                        ->first();
+        }
+
+        return response()->json([
+            'data' => $dat_phong,
+        ]);
     }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\BanBeController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MBController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\NguoiDungController;
@@ -15,6 +16,8 @@ use PHPUnit\Event\Code\Test;
 // Route::get('/user', function (Request $request) {
 //     return $request->user();
 // })->middleware('auth:sanctum');
+
+Route::get('/transaction', [MBController::class, 'transaction']);
 
 Route::post('/nguoi-dung/dang-ky', [NguoiDungController::class, 'dangKi']);
 Route::post('/nguoi-dung/dang-nhap', [NguoiDungController::class, 'dangNhap']);
@@ -41,7 +44,8 @@ Route::get('/nguoi-dung/yeu-thich', [NguoiDungController::class, 'getDataYeuThic
 
 Route::post('/nguoi-dung/update', [NguoiDungController::class, 'nguoiDungUpdate']);
 Route::post('/phong/booking', [BookingController::class, 'bookingAction']);
-Route::post('/dat-phong/store', [BookingController::class, 'datPhongAction']);;
+Route::post('/dat-phong/store', [BookingController::class, 'datPhongAction']);
+Route::get('/dat-phong/history', [BookingController::class, 'getDataDatPhongHistory']);
 
 Route::post('/send-message', [ChatController::class, 'sendMessage']);
 
